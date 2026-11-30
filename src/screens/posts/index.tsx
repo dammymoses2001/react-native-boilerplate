@@ -25,6 +25,7 @@ const PostsScreen = () => {
     data: posts,
     isLoading,
     isError,
+    error,
     refetch,
     isFetching,
   } = useGetPostsQuery();
@@ -44,7 +45,7 @@ const PostsScreen = () => {
   }
 
   if (isError || !posts) {
-    return <ErrorView message="Could not load posts." onRetry={refetch} />;
+    return <ErrorView message="Could not load posts." error={error} onRetry={refetch} />;
   }
 
   return (

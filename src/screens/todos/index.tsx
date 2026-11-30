@@ -30,7 +30,7 @@ const FILTERS: { key: Filter; label: string }[] = [
 
 const TodosScreen = () => {
   const [filter, setFilter] = useState<Filter>('all');
-  const { data: todos, isLoading, isError, refetch, isFetching } = useGetTodosQuery();
+  const { data: todos, isLoading, isError, error, refetch, isFetching } = useGetTodosQuery();
   const [updateTodo] = useUpdateTodoMutation();
   // Track in-flight toggles per todo so only the row being saved is disabled.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set());
@@ -69,7 +69,7 @@ const TodosScreen = () => {
   }
 
   if (isError || !todos) {
-    return <ErrorView message="Could not load todos." onRetry={refetch} />;
+    return <ErrorView message="Could not load todos." error={error} onRetry={refetch} />;
   }
 
   return (

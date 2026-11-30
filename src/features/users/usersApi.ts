@@ -1,5 +1,5 @@
 import { baseApi } from '../../services/baseApi';
-import type { User } from '../../types/jsonplaceholder';
+import type { Post, User } from '../../types/jsonplaceholder';
 
 export const usersApi = baseApi.injectEndpoints({
   endpoints: build => ({
@@ -14,7 +14,15 @@ export const usersApi = baseApi.injectEndpoints({
       query: id => `/users/${id}`,
       providesTags: (_result, _error, id) => [{ type: 'Users' as const, id }],
     }),
+    getPostsByUser: build.query<Post[], number>({
+      query: userId => `/users/${userId}/posts`,
+      providesTags: (result, _error, userId) => [
+        ...(result ?? []).map(p => ({ type: 'Posts' as const, id: p.id })),
+        { type: 'Posts' as const, id: `USER-${userId}` },
+        { type: 'Posts' as const, id: 'LIST' },
+      ],
+    }),
   }),
 });
 
-export const { useGetUsersQuery, useGetUserByIdQuery } = usersApi;
+export const { useGetUsersQuery, useGetUserByIdQuery, useGetPostsByUserQuery } = usersApi;

@@ -22,6 +22,7 @@ const PostDetailsScreen = () => {
     data: post,
     isLoading,
     isError,
+    error,
     refetch,
   } = useGetPostByIdQuery(postId);
   const { data: comments } = useGetCommentsByPostQuery(postId);
@@ -31,7 +32,7 @@ const PostDetailsScreen = () => {
   }
 
   if (isError || !post) {
-    return <ErrorView message="Could not load this post." onRetry={refetch} />;
+    return <ErrorView message="Could not load this post." error={error} onRetry={refetch} />;
   }
 
   return (

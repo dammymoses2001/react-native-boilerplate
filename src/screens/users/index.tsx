@@ -26,14 +26,14 @@ const styles = StyleSheet.create({
 
 const UsersScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { data: users, isLoading, isError, refetch, isFetching } = useGetUsersQuery();
+  const { data: users, isLoading, isError, error, refetch, isFetching } = useGetUsersQuery();
 
   if (isLoading) {
     return <LoadingView message="Fetching users..." />;
   }
 
   if (isError || !users) {
-    return <ErrorView message="Could not load users." onRetry={refetch} />;
+    return <ErrorView message="Could not load users." error={error} onRetry={refetch} />;
   }
 
   return (

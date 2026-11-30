@@ -9,8 +9,7 @@ import { storeTheme } from '../../themes/colors';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
-import { useGetUserByIdQuery } from '../../features/users/usersApi';
-import { useGetPostsQuery } from '../../features/posts/postsApi';
+import { useGetPostsByUserQuery, useGetUserByIdQuery } from '../../features/users/usersApi';
 import type { RootStackParamList } from '../../navigation/types';
 
 const styles = StyleSheet.create({
@@ -31,15 +30,16 @@ const DETAIL_ROWS = [
 
 const UserDetailsScreen = () => {
   const { userId } = useRoute<UserDetailsRoute>().params;
-  const { data: user, isLoading, isError, refetch } = useGetUserByIdQuery(userId);
-  const { data: posts } = useGetPostsQuery();
+  const { data: user, isLoading, isError, error, refetch } = useGetUserByIdQuery(userId);
+  // GET /users/:id/posts instead of downloading every post and filtering.
+  const { data: userPosts = [] } = useGetPostsByUserQuery(userId);
 
   if (isLoading) {
     return <LoadingView message="Loading user..." />;
   }
 
   if (isError || !user) {
-    return <ErrorView message="Could not load this user." onRetry={refetch} />;
+    return <ErrorView message="Could not load this user." error={error} onRetry={refetch} />;
   }
 
   const address = user.address
@@ -52,7 +52,6 @@ const UserDetailsScreen = () => {
     user.company?.name ?? '—',
     address,
   ];
-  const userPosts = posts?.filter(p => p.userId === userId) ?? [];
 
   return (
     <PageContainer bg={storeTheme.pageBgLight}>
