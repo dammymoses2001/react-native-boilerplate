@@ -3,7 +3,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   type ScrollViewProps,
   StatusBar,
@@ -13,6 +12,7 @@ import {
   type ViewStyle,
   type StyleProp,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Box } from './design-system';
 import { colors, storeTheme } from './colors';
 
