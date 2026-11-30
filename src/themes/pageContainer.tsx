@@ -79,8 +79,6 @@ const PageContainer = ({
     <SafeAreaView style={[styles.container, { backgroundColor }]}>
       <StatusBar
         barStyle={backgroundColor === colors.black ? 'light-content' : 'dark-content'}
-        backgroundColor="transparent"
-        translucent
       />
       {header ? <Box px={20} pt={headerTopPadding}>{header}</Box> : null}
       <Container {...(containerProps as any)}>{children}</Container>

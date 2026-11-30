@@ -53,7 +53,9 @@ const UsersScreen = () => {
         refreshControl={
           <RefreshControl
             refreshing={isFetching}
-            onRefresh={refetch}
+            onRefresh={() => {
+              refetch();
+            }}
             tintColor={storeTheme.brandPrimary}
             colors={[storeTheme.brandPrimary]}
           />

@@ -1,8 +1,9 @@
 import type {
-  FlexStyle,
   ScrollViewProps,
+  StyleProp,
   TouchableOpacityProps,
   ViewProps,
+  ViewStyle,
 } from 'react-native';
 import styled from '@emotion/native';
 import {
@@ -22,11 +23,11 @@ import {
 } from 'styled-system';
 
 interface CustomScrollViewProps
-  extends Omit<ScrollViewProps, 'hitSlop' | 'onBlur' | 'onFocus'> {}
+  extends Omit<ScrollViewProps, 'hitSlop' | 'onBlur' | 'onFocus' | 'style'> {}
 interface CustomViewProps
-  extends Omit<ViewProps, 'hitSlop' | 'onBlur' | 'onFocus'> {}
+  extends Omit<ViewProps, 'hitSlop' | 'onBlur' | 'onFocus' | 'style'> {}
 interface CustomTouchableOpacityProps
-  extends Omit<TouchableOpacityProps, 'hitSlop' | 'onBlur' | 'onFocus'> {}
+  extends Omit<TouchableOpacityProps, 'hitSlop' | 'onBlur' | 'onFocus' | 'style'> {}
 
 type ThemeColorType = string;
 
@@ -52,9 +53,10 @@ export interface BoxProps
   borderBottomColor?: ThemeColorType;
   borderLeftColor?: ThemeColorType;
   borderRightColor?: ThemeColorType;
-  columnGap?: FlexStyle['columnGap'];
-  rowGap?: FlexStyle['rowGap'];
-  gap?: FlexStyle['gap'];
+  columnGap?: ViewStyle['columnGap'];
+  rowGap?: ViewStyle['rowGap'];
+  gap?: ViewStyle['gap'];
+  style?: StyleProp<ViewStyle>;
 }
 
 const boxOptions = compose(border, color, flexbox, layout, position, space);

@@ -27,11 +27,7 @@ function App() {
     <Provider store={store}>
       <SafeAreaProvider>
         <ThemeProvider theme={appTheme}>
-          <StatusBar
-            barStyle="dark-content"
-            backgroundColor="transparent"
-            translucent
-          />
+          <StatusBar barStyle="dark-content" />
           <RootNavigator />
         </ThemeProvider>
       </SafeAreaProvider>

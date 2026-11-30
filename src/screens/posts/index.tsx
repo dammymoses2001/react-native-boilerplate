@@ -86,7 +86,9 @@ const PostsScreen = () => {
         refreshControl={
           <RefreshControl
             refreshing={isFetching}
-            onRefresh={refetch}
+            onRefresh={() => {
+              refetch();
+            }}
             tintColor={storeTheme.brandPrimary}
             colors={[storeTheme.brandPrimary]}
           />
