@@ -7,18 +7,17 @@ import {
   compose,
   flexbox,
   type FlexboxProps,
-  fontSize,
   type FontSizeProps,
   layout,
   type LayoutProps,
   position,
   type PositionProps,
-  space,
   type SpaceProps,
   typography,
   type TypographyProps,
   variant as styledVariant,
 } from 'styled-system';
+import { pointSpace, pointTypography } from './system';
 import { colors } from '../colors';
 import { fontStyle } from '../font';
 
@@ -49,11 +48,12 @@ const textOptions = compose(
   }),
   color,
   flexbox,
-  fontSize,
   layout,
   position,
-  space,
-  typography
+  typography,
+  // Must come after `typography` so fontSize/lineHeight/letterSpacing use points.
+  pointTypography,
+  pointSpace,
 );
 
 const StyledText = styled.Text<TextProps>(textOptions);
@@ -73,12 +73,13 @@ const Text = ({
     fontFamily={fontFamily}
     fontWeight={fontWeight}
     letterSpacing={letterSpacing}
+    {...rest}
+    // After {...rest} so a caller's `style` is merged, not overridden.
     style={[
-      rest.style,
       underline ? ({ textDecorationLine: 'underline' } as const) : null,
       textTransform ? ({ textTransform } as const) : null,
+      rest.style,
     ]}
-    {...rest}
   />
 );
 

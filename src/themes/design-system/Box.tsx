@@ -18,9 +18,9 @@ import {
   type LayoutProps,
   position,
   type PositionProps,
-  space,
   type SpaceProps,
 } from 'styled-system';
+import { pointGap, pointSpace } from './system';
 
 interface CustomScrollViewProps
   extends Omit<ScrollViewProps, 'hitSlop' | 'onBlur' | 'onFocus' | 'style'> {}
@@ -59,7 +59,15 @@ export interface BoxProps
   style?: StyleProp<ViewStyle>;
 }
 
-const boxOptions = compose(border, color, flexbox, layout, position, space);
+const boxOptions = compose(
+  border,
+  color,
+  flexbox,
+  layout,
+  position,
+  pointSpace,
+  pointGap,
+);
 
 const Box = styled.View<BoxProps>(boxOptions);
 Box.displayName = 'Box';
