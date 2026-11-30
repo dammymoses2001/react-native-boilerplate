@@ -43,7 +43,9 @@ export const { useUpdateTodoMutation } = todosApi.injectEndpoints({
           patchResult.undo();
         }
       },
-      invalidatesTags: (_result, _error, { id }) => [{ type: 'Todos' as const, id }],
+      // No invalidatesTags: the optimistic patch above is the source of truth.
+      // Invalidating would refetch the whole list right after the PATCH and
+      // (with a non-persisting backend like JSONPlaceholder) revert the toggle.
     }),
   }),
 });

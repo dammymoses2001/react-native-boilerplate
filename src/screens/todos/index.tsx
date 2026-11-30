@@ -31,7 +31,9 @@ const FILTERS: { key: Filter; label: string }[] = [
 const TodosScreen = () => {
   const [filter, setFilter] = useState<Filter>('all');
   const { data: todos, isLoading, isError, refetch, isFetching } = useGetTodosQuery();
-  const [updateTodo, { isLoading: updating }] = useUpdateTodoMutation();
+  const [updateTodo] = useUpdateTodoMutation();
+  // Track in-flight toggles per todo so only the row being saved is disabled.
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set());
 
   const visible = useMemo(() => {
     if (!todos) {
@@ -47,7 +49,19 @@ const TodosScreen = () => {
   }, [todos, filter]);
 
   const onToggle = (todo: Todo) => {
-    updateTodo({ id: todo.id, completed: !todo.completed });
+    setPendingIds(prev => new Set(prev).add(todo.id));
+    updateTodo({ id: todo.id, completed: !todo.completed })
+      .unwrap()
+      .catch(() => {
+        // Rolled back in onQueryStarted; nothing else to do here.
+      })
+      .finally(() => {
+        setPendingIds(prev => {
+          const next = new Set(prev);
+          next.delete(todo.id);
+          return next;
+        });
+      });
   };
 
   if (isLoading) {
@@ -120,7 +134,7 @@ const TodosScreen = () => {
             onPress={() => onToggle(item)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: item.completed }}
-            disabled={updating}
+            disabled={pendingIds.has(item.id)}
             style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
           >
             <Box
