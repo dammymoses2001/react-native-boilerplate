@@ -8,6 +8,8 @@ import { storeTheme } from '../../themes/colors';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ErrorNotice from '../../components/ui/ErrorNotice';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import {
   useGetPostByIdQuery,
   useGetCommentsByPostQuery,
@@ -25,21 +27,23 @@ const PostDetailsScreen = () => {
     error,
     refetch,
   } = useGetPostByIdQuery(postId);
-  const { data: comments } = useGetCommentsByPostQuery(postId);
+  const { data: comments, refetch: refetchComments } = useGetCommentsByPostQuery(postId);
+  const { refreshing, onRefresh } = usePullToRefresh(refetch, refetchComments);
 
   if (isLoading) {
     return <LoadingView message="Loading post..." />;
   }
 
-  if (isError || !post) {
+  if (!post) {
     return <ErrorView message="Could not load this post." error={error} onRetry={refetch} />;
   }
 
   return (
-    <PageContainer bg={storeTheme.pageBgLight}>
+    <PageContainer bg={storeTheme.pageBgLight} refreshing={refreshing} onRefresh={onRefresh}>
       <Box px={20} pt={8}>
         <ScreenHeader title="Post" />
       </Box>
+      {isError ? <ErrorNotice error={error} onRetry={onRefresh} mt={0} /> : null}
 
       <Box px={20}>
         <Box

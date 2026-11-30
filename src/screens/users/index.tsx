@@ -14,6 +14,8 @@ import { storeTheme } from '../../themes/colors';
 import { useGetUsersQuery } from '../../features/users/usersApi';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ErrorNotice from '../../components/ui/ErrorNotice';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import type { RootStackParamList } from '../../navigation/types';
 
@@ -26,13 +28,14 @@ const styles = StyleSheet.create({
 
 const UsersScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { data: users, isLoading, isError, error, refetch, isFetching } = useGetUsersQuery();
+  const { data: users, isLoading, isError, error, refetch } = useGetUsersQuery();
+  const { refreshing, onRefresh } = usePullToRefresh(refetch);
 
   if (isLoading) {
     return <LoadingView message="Fetching users..." />;
   }
 
-  if (isError || !users) {
+  if (!users) {
     return <ErrorView message="Could not load users." error={error} onRetry={refetch} />;
   }
 
@@ -47,16 +50,16 @@ const UsersScreen = () => {
         </Text>
       </Box>
 
+      {isError ? <ErrorNotice error={error} onRetry={onRefresh} /> : null}
+
       <FlatList
         data={users}
         keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.listContent}
         refreshControl={
           <RefreshControl
-            refreshing={isFetching}
-            onRefresh={() => {
-              refetch();
-            }}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
             tintColor={storeTheme.brandPrimary}
             colors={[storeTheme.brandPrimary]}
           />

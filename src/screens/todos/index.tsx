@@ -7,6 +7,8 @@ import { storeTheme } from '../../themes/colors';
 import { useGetTodosQuery, useUpdateTodoMutation } from '../../features/todos/todosApi';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ErrorNotice from '../../components/ui/ErrorNotice';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import type { Todo } from '../../types/jsonplaceholder';
 
@@ -30,7 +32,8 @@ const FILTERS: { key: Filter; label: string }[] = [
 
 const TodosScreen = () => {
   const [filter, setFilter] = useState<Filter>('all');
-  const { data: todos, isLoading, isError, error, refetch, isFetching } = useGetTodosQuery();
+  const { data: todos, isLoading, isError, error, refetch } = useGetTodosQuery();
+  const { refreshing, onRefresh } = usePullToRefresh(refetch);
   const [updateTodo] = useUpdateTodoMutation();
   // Track in-flight toggles per todo so only the row being saved is disabled.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set());
@@ -68,7 +71,7 @@ const TodosScreen = () => {
     return <LoadingView message="Fetching todos..." />;
   }
 
-  if (isError || !todos) {
+  if (!todos) {
     return <ErrorView message="Could not load todos." error={error} onRetry={refetch} />;
   }
 
@@ -110,16 +113,16 @@ const TodosScreen = () => {
         ))}
       </Box>
 
+      {isError ? <ErrorNotice error={error} onRetry={onRefresh} /> : null}
+
       <FlatList
         data={visible}
         keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.listContent}
         refreshControl={
           <RefreshControl
-            refreshing={isFetching}
-            onRefresh={() => {
-              refetch();
-            }}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
             tintColor={storeTheme.brandPrimary}
             colors={[storeTheme.brandPrimary]}
           />

@@ -9,6 +9,13 @@ import { baseQueryWithReauth } from './baseQuery';
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['Posts', 'Post', 'Users', 'User', 'Todos', 'Todo', 'Comments'],
+  // One tag type per resource; single items use { type, id }, lists add id 'LIST'.
+  tagTypes: ['Posts', 'Users', 'Todos', 'Comments'],
+  // Cache unused data for 5 minutes (default 60s).
+  keepUnusedDataFor: 300,
+  // Refetch when the app returns to the foreground / the network reconnects
+  // (wired up for React Native in src/app/listeners.ts).
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
   endpoints: () => ({}),
 });

@@ -22,6 +22,8 @@ export const postsApi = baseApi.injectEndpoints({
       query: postId => `/posts/${postId}/comments`,
       providesTags: (_result, _error, postId) => [{ type: 'Comments' as const, id: postId }],
     }),
+    // Example mutation (no screen uses it yet): add `useCreatePostMutation`
+    // to the exports below when you need it.
     createPost: build.mutation<Post, Partial<Post>>({
       query: body => ({ url: '/posts', method: 'POST', body }),
       invalidatesTags: [{ type: 'Posts' as const, id: 'LIST' }],
@@ -33,5 +35,4 @@ export const {
   useGetPostsQuery,
   useGetPostByIdQuery,
   useGetCommentsByPostQuery,
-  useCreatePostMutation,
 } = postsApi;

@@ -9,6 +9,8 @@ import { storeTheme } from '../../themes/colors';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ErrorNotice from '../../components/ui/ErrorNotice';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { useGetPostsByUserQuery, useGetUserByIdQuery } from '../../features/users/usersApi';
 import type { RootStackParamList } from '../../navigation/types';
 
@@ -32,13 +34,14 @@ const UserDetailsScreen = () => {
   const { userId } = useRoute<UserDetailsRoute>().params;
   const { data: user, isLoading, isError, error, refetch } = useGetUserByIdQuery(userId);
   // GET /users/:id/posts instead of downloading every post and filtering.
-  const { data: userPosts = [] } = useGetPostsByUserQuery(userId);
+  const { data: userPosts = [], refetch: refetchPosts } = useGetPostsByUserQuery(userId);
+  const { refreshing, onRefresh } = usePullToRefresh(refetch, refetchPosts);
 
   if (isLoading) {
     return <LoadingView message="Loading user..." />;
   }
 
-  if (isError || !user) {
+  if (!user) {
     return <ErrorView message="Could not load this user." error={error} onRetry={refetch} />;
   }
 
@@ -54,10 +57,11 @@ const UserDetailsScreen = () => {
   ];
 
   return (
-    <PageContainer bg={storeTheme.pageBgLight}>
+    <PageContainer bg={storeTheme.pageBgLight} refreshing={refreshing} onRefresh={onRefresh}>
       <Box px={20} pt={8}>
         <ScreenHeader title="User" />
       </Box>
+      {isError ? <ErrorNotice error={error} onRetry={onRefresh} mt={0} /> : null}
 
       <Box px={20}>
         <Box

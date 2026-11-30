@@ -7,21 +7,16 @@ export const todosApi = baseApi.injectEndpoints({
       query: () => '/todos',
       providesTags: result =>
         result
-          ? [...result.map(t => ({ type: 'Todos' as const, id: t.id })), { type: 'Todos' as const, id: 'LIST' }]
+          ? [
+              ...result.map(t => ({ type: 'Todos' as const, id: t.id })),
+              { type: 'Todos' as const, id: 'LIST' },
+            ]
           : [{ type: 'Todos' as const, id: 'LIST' }],
     }),
-  }),
-});
-
-export const { useGetTodosQuery } = todosApi;
-
-/**
- * Mutation with optimistic update — flips the todo in the cache immediately,
- * then rolls it back if the PATCH fails. `todosApi` already knows `getTodos`,
- * so `updateQueryData` is fully typed.
- */
-export const { useUpdateTodoMutation } = todosApi.injectEndpoints({
-  endpoints: build => ({
+    /**
+     * Mutation with optimistic update: flips the todo in the cache immediately,
+     * then rolls it back if the PATCH fails.
+     */
     updateTodo: build.mutation<Todo, { id: number; completed: boolean }>({
       query: ({ id, completed }) => ({
         url: `/todos/${id}`,
@@ -49,3 +44,5 @@ export const { useUpdateTodoMutation } = todosApi.injectEndpoints({
     }),
   }),
 });
+
+export const { useGetTodosQuery, useUpdateTodoMutation } = todosApi;

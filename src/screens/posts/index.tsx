@@ -15,6 +15,8 @@ import { storeTheme } from '../../themes/colors';
 import { useGetPostsQuery } from '../../features/posts/postsApi';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ErrorNotice from '../../components/ui/ErrorNotice';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import ScreenContainer from '../../components/ui/ScreenContainer';
 import type { RootStackParamList } from '../../navigation/types';
 
@@ -27,8 +29,8 @@ const PostsScreen = () => {
     isError,
     error,
     refetch,
-    isFetching,
   } = useGetPostsQuery();
+  const { refreshing, onRefresh } = usePullToRefresh(refetch);
 
   const filtered = useMemo(() => {
     if (!posts) {
@@ -44,7 +46,7 @@ const PostsScreen = () => {
     return <LoadingView message="Fetching posts..." />;
   }
 
-  if (isError || !posts) {
+  if (!posts) {
     return <ErrorView message="Could not load posts." error={error} onRetry={refetch} />;
   }
 
@@ -81,16 +83,16 @@ const PostsScreen = () => {
         </Box>
       </Box>
 
+      {isError ? <ErrorNotice error={error} onRetry={onRefresh} /> : null}
+
       <FlatList
         data={filtered}
         keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.listContent}
         refreshControl={
           <RefreshControl
-            refreshing={isFetching}
-            onRefresh={() => {
-              refetch();
-            }}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
             tintColor={storeTheme.brandPrimary}
             colors={[storeTheme.brandPrimary]}
           />

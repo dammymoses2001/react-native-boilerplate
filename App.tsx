@@ -13,16 +13,20 @@
  * @format
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StatusBar } from 'react-native';
 import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@emotion/react';
 import { store } from './src/app/store';
+import { setupRtkQueryListeners } from './src/app/listeners';
 import RootNavigator from './src/navigation/RootNavigator';
 import appTheme from './src/themes/theme';
 
 function App() {
+  // refetchOnFocus / refetchOnReconnect for RTK Query (AppState + NetInfo).
+  useEffect(() => setupRtkQueryListeners(store.dispatch), []);
+
   return (
     <Provider store={store}>
       <SafeAreaProvider>
