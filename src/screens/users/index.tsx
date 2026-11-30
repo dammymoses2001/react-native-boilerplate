@@ -14,6 +14,7 @@ import { storeTheme } from '../../themes/colors';
 import { useGetUsersQuery } from '../../features/users/usersApi';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ScreenContainer from '../../components/ui/ScreenContainer';
 import type { RootStackParamList } from '../../navigation/types';
 
 const styles = StyleSheet.create({
@@ -36,7 +37,7 @@ const UsersScreen = () => {
   }
 
   return (
-    <Box flex={1} backgroundColor={storeTheme.pageBgLight}>
+    <ScreenContainer backgroundColor={storeTheme.pageBgLight}>
       <Box px={20} pt={8}>
         <Text color={storeTheme.textPrimary} fontSize={24} fontFamily={fontStyle.primaryBold}>
           Users
@@ -100,7 +101,7 @@ const UsersScreen = () => {
           </Pressable>
         )}
       />
-    </Box>
+    </ScreenContainer>
   );
 };
 

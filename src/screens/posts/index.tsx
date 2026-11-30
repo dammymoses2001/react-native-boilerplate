@@ -15,6 +15,7 @@ import { storeTheme } from '../../themes/colors';
 import { useGetPostsQuery } from '../../features/posts/postsApi';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ScreenContainer from '../../components/ui/ScreenContainer';
 import type { RootStackParamList } from '../../navigation/types';
 
 const PostsScreen = () => {
@@ -47,7 +48,7 @@ const PostsScreen = () => {
   }
 
   return (
-    <Box flex={1} backgroundColor={storeTheme.pageBgLight}>
+    <ScreenContainer backgroundColor={storeTheme.pageBgLight}>
       <Box px={20} pt={8}>
         <Text color={storeTheme.textPrimary} fontSize={24} fontFamily={fontStyle.primaryBold}>
           Posts
@@ -124,7 +125,7 @@ const PostsScreen = () => {
           </Pressable>
         )}
       />
-    </Box>
+    </ScreenContainer>
   );
 };
 

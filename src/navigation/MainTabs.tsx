@@ -1,6 +1,6 @@
 import React from 'react';
-import { Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { House, FileText, Users, SquareCheck } from 'lucide-react-native';
 import { storeTheme } from '../themes/colors';
 import HomeScreen from '../screens/home';
@@ -27,6 +27,11 @@ const renderTabIcon = (
 };
 
 export default function MainTabs() {
+  const insets = useSafeAreaInsets();
+  // Pad for the home indicator (iOS) / gesture or 3-button nav bar (Android
+  // edge-to-edge) instead of hardcoding per-platform values.
+  const bottomPadding = Math.max(insets.bottom, 8);
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -38,9 +43,9 @@ export default function MainTabs() {
           borderTopWidth: 1,
           borderTopColor: storeTheme.border,
           backgroundColor: storeTheme.cardLight,
-          height: Platform.OS === 'ios' ? 88 : 66,
+          height: 58 + bottomPadding,
           paddingTop: 8,
-          paddingBottom: Platform.OS === 'ios' ? 24 : 8,
+          paddingBottom: bottomPadding,
         },
         tabBarLabelStyle: {
           fontSize: 10,

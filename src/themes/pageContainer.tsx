@@ -13,6 +13,7 @@ import {
   type StyleProp,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useScreenEdges } from '../components/ui/ScreenContainer';
 import { Box } from './design-system';
 import { colors, storeTheme } from './colors';
 
@@ -49,8 +50,10 @@ const PageContainer = ({
 }: PageContainerProps) => {
   const backgroundColor = bg ?? colors.white;
   const Container = scrollable ? ScrollView : View;
-  const headerTopInset = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
-  const headerTopPadding = headerTopInset + paddingHeaderTop;
+  // Top inset (status bar / Dynamic Island, Android edge-to-edge) is applied
+  // by SafeAreaView below, so no manual StatusBar.currentHeight padding here.
+  const headerTopPadding = paddingHeaderTop;
+  const edges = useScreenEdges();
 
   const { onScroll: userOnScroll, ...restScrollProps } = props as ScrollViewProps & Record<string, unknown>;
 
@@ -76,7 +79,10 @@ const PageContainer = ({
       };
 
   const content = (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaView
+      edges={edges}
+      style={[styles.container, { backgroundColor }]}
+    >
       <StatusBar
         barStyle={backgroundColor === colors.black ? 'light-content' : 'dark-content'}
       />
@@ -117,11 +123,9 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0,
   },
   content: {
     flex: 1,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0,
   },
 });
 

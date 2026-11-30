@@ -7,6 +7,7 @@ import { storeTheme } from '../../themes/colors';
 import { useGetTodosQuery, useUpdateTodoMutation } from '../../features/todos/todosApi';
 import { LoadingView } from '../../components/ui/LoadingView';
 import ErrorView from '../../components/ui/ErrorView';
+import ScreenContainer from '../../components/ui/ScreenContainer';
 import type { Todo } from '../../types/jsonplaceholder';
 
 const styles = StyleSheet.create({
@@ -58,7 +59,7 @@ const TodosScreen = () => {
   }
 
   return (
-    <Box flex={1} backgroundColor={storeTheme.pageBgLight}>
+    <ScreenContainer backgroundColor={storeTheme.pageBgLight}>
       <Box px={20} pt={8}>
         <Text color={storeTheme.textPrimary} fontSize={24} fontFamily={fontStyle.primaryBold}>
           Todos
@@ -161,7 +162,7 @@ const TodosScreen = () => {
           </Pressable>
         )}
       />
-    </Box>
+    </ScreenContainer>
   );
 };
 
